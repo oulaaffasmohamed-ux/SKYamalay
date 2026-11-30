@@ -3,81 +3,136 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SkyAmalay - اكتشف العالم معنا</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<title>حانوت أملاي | مواد غذائية و عروض</title>
 <style>
-@keyframes fade-in{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
-@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-20px)}}
-.animate-fade-in{animation:fade-in .8s ease-out forwards;opacity:0}
-.animate-float{animation:float 3s ease-in-out infinite}
-body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
+body{background:#f2f4f7;color:#222}
+.top{background:#0038a8;color:#fff;padding:8px;text-align:center;font-size:13px;font-weight:700}
+header{background:#fff;position:sticky;top:0;z-index:10;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.head{max-width:1200px;margin:auto;padding:12px 15px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.logo{font-size:26px;font-weight:900;color:#0038a8} .logo span{color:#e4002b}
+.search{flex:1;display:flex;background:#f1f1f1;border-radius:30px;overflow:hidden;border:2px solid #0038a8}
+.search input{flex:1;border:0;background:transparent;padding:12px 15px;outline:none;font-size:15px}
+.search button{background:#0038a8;color:#fff;border:0;padding:0 20px;font-weight:800;cursor:pointer}
+.cartbtn{background:#e4002b;color:#fff;border:0;padding:12px 18px;border-radius:30px;font-weight:800;cursor:pointer}
+.hero{background:linear-gradient(90deg,#0038a8,#0070d1);color:#fff;padding:28px 15px}
+.hero-in{max-width:1200px;margin:auto;display:flex;justify-content:space-between;gap:20px;align-items:center;flex-wrap:wrap}
+.hero h1{font-size:32px} .hero p{opacity:.9;margin-top:6px}
+.hero b{background:#ffcc00;color:#000;padding:6px 14px;border-radius:20px;display:inline-block;margin-top:12px}
+.cats{max-width:1200px;margin:15px auto;padding:0 15px;display:flex;gap:10px;overflow:auto}
+.cats button{white-space:nowrap;border:1px solid #ddd;background:#fff;padding:9px 16px;border-radius:20px;cursor:pointer;font-weight:700}
+.cats button.active{background:#0038a8;color:#fff;border-color:#0038a8}
+.wrap{max-width:1200px;margin:auto;padding:0 15px 40px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:15px}
+.card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.06);position:relative;padding-bottom:12px}
+.card .img{height:150px;display:flex;align-items:center;justify-content:center;font-size:65px;background:#f8f9ff}
+.badge{position:absolute;top:10px;right:10px;background:#e4002b;color:#fff;padding:5px 10px;border-radius:20px;font-weight:900;font-size:13px}
+.card h3{padding:10px 12px 2px;font-size:16px}
+.card p{padding:0 12px;color:#777;font-size:13px}
+.price{padding:8px 12px;display:flex;gap:8px;align-items:center}
+.price b{font-size:20px;color:#e4002b} .price s{color:#999}
+.add{margin:0 12px;width:calc(100% - 24px);background:#0038a8;color:#fff;border:0;padding:11px;border-radius:10px;font-weight:800;cursor:pointer}
+.add:hover{background:#e4002b}
+.drawer{position:fixed;left:0;top:0;bottom:0;width:360px;max-width:92vw;background:#fff;box-shadow:-5px 0 20px rgba(0,0,0,.2);transform:translateX(-110%);transition:.3s;z-index:99;display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.drawer h2{padding:16px;background:#0038a8;color:#fff}
+.items{flex:1;overflow:auto;padding:12px}
+.item{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #eee;font-size:14px}
+.item button{border:0;background:#ffe5e5;color:#c00;padding:4px 8px;border-radius:6px;cursor:pointer}
+.foot{padding:15px;border-top:1px solid #eee}
+.total{font-weight:900;font-size:18px;margin-bottom:10px}
+.wa{background:#25D366;color:#fff;border:0;width:100%;padding:14px;border-radius:10px;font-weight:900;font-size:16px;cursor:pointer}
+.close{position:absolute;top:14px;left:14px;background:#fff;color:#0038a8;border:0;padding:6px 10px;border-radius:50%;font-weight:900;cursor:pointer}
+footer{background:#0038a8;color:#fff;text-align:center;padding:20px}
+@media(max-width:600px){.hero h1{font-size:24px}}
 </style>
 </head>
 <body>
-<div id="root"></div>
-<script type="text/babel">
-const {useState} = React;
-function SkyAmalay(){
-  const [isMenuOpen,setIsMenuOpen]=useState(false);
-  const [scrolled,setScrolled]=useState(false);
-  React.useEffect(()=>{
-    const h=()=>setScrolled(window.scrollY>50);
-    window.addEventListener('scroll',h); return ()=>window.removeEventListener('scroll',h);
-  },[]);
-  const trips=[
-    {id:1,destination:'دبي',image:'🏙️',price:'2,499',rating:4.8,reviews:1240,duration:'5 أيام',description:'استمتع بالحداثة والرفاهية'},
-    {id:2,destination:'باريس',image:'🗼️',price:'3,299',rating:4.9,reviews:2100,duration:'6 أيام',description:'مدينة الحب والفن'},
-    {id:3,destination:'طوكيو',image:'🗻',price:'4,199',rating:4.7,reviews:890,duration:'7 أيام',description:'جمال الثقافة الآسيوية'},
-    {id:4,destination:'مصر',image:'🔺',price:'1,899',rating:4.6,reviews:1560,duration:'4 أيام',description:'عجائب العالم القديم'}
-  ];
-  const services=[
-    {icon:'✈️',title:'حجز الطيران',description:'أفضل أسعار للرحلات الجوية العالمية'},
-    {icon:'🏨',title:'الفنادق',description:'خيارات إقامة متنوعة من فاخرة إلى اقتصادية'},
-    {icon:'🎫',title:'التأشيرات',description:'خدمة استخراج التأشيرات بسهولة وسرعة'},
-    {icon:'🎒',title:'الرحلات المجهزة',description:'رحلات كاملة مع مرشدين محترفين'}
-  ];
-  const testimonials=[
-    {name:'أحمد محمد',location:'السعودية',text:'تجربة رائعة جداً! خدمة عملاء ممتازة وأسعار تنافسية',rating:5},
-    {name:'فاطمة علي',location:'الإمارات',text:'موقع سهل الاستخدام وكل شيء منظم بشكل احترافي',rating:5},
-    {name:'محمود حسن',location:'مصر',text:'أفضل موقع للحجوزات استخدمته. سأحجز معهم مرة أخرى',rating:4.5}
-  ];
-  return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 via-blue-50 to-white text-gray-800" dir="rtl">
-      <nav className={`fixed w-full top-0 z-50 transition-all duration-300 ${scrolled?'bg-white shadow-lg':'bg-transparent'}`}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-20">
-            <div className="flex items-center gap-3 cursor-pointer"><div className="text-4xl">✈️</div><div className="flex flex-col"><span className="font-bold text-xl bg-gradient-to-r from-blue-600 to-orange-500 bg-clip-text text-transparent">SkyAmalay</span><span className="text-xs text-gray-600">.travel</span></div></div>
-            <div className="hidden md:flex items-center gap-8">
-              <a href="#home" className="text-gray-700 hover:text-blue-600 font-medium">الرئيسية</a>
-              <a href="#trips" className="text-gray-700 hover:text-blue-600 font-medium">الوجهات</a>
-              <a href="#services" className="text-gray-700 hover:text-blue-600 font-medium">الخدمات</a>
-              <a href="#contact" className="text-gray-700 hover:text-blue-600 font-medium">اتصل بنا</a>
-              <button className="bg-gradient-to-r from-blue-600 to-blue-700 text-white px-6 py-2 rounded-lg hover:shadow-lg">دخول</button>
-            </div>
-            <button className="md:hidden text-2xl" onClick={()=>setIsMenuOpen(!isMenuOpen)}>{isMenuOpen?'✕':'☰'}</button>
-          </div>
-          {isMenuOpen && (<div className="md:hidden bg-white rounded-lg shadow-lg p-4 mb-4"><a href="#home" className="block py-2 text-gray-700">الرئيسية</a><a href="#trips" className="block py-2 text-gray-700">الوجهات</a><a href="#services" className="block py-2 text-gray-700">الخدمات</a><a href="#contact" className="block py-2 text-gray-700">اتصل بنا</a><button className="w-full bg-blue-600 text-white px-6 py-2 rounded-lg mt-2">دخول</button></div>)}
-        </div>
-      </nav>
-      <section id="home" className="pt-32 pb-20 px-4 relative overflow-hidden">
-        <div className="max-w-6xl mx-auto relative z-10"><div className="grid md:grid-cols-2 gap-12 items-center">
-          <div><h1 className="text-5xl md:text-6xl font-bold mb-6 bg-gradient-to-r from-blue-600 via-blue-700 to-orange-500 bg-clip-text text-transparent leading-tight">اكتشف العالم معنا</h1><p className="text-xl text-gray-600 mb-8 leading-relaxed">احجز رحلاتك الحلم مع أفضل أسعار وخدمة عملاء لا مثيل لها. استمتع برحلة آمنة وموثوقة إلى أي مكان في العالم.</p><div className="flex gap-4 flex-wrap"><button className="bg-gradient-to-r from-blue-600 to-blue-700 text-white px-8 py-4 rounded-lg font-semibold hover:shadow-lg">ابدأ الآن</button><button className="border-2 border-blue-600 text-blue-600 px-8 py-4 rounded-lg font-semibold">اعرف أكثر</button></div></div>
-          <div className="relative animate-float"><div className="text-9xl text-center">✈️</div><div className="mt-8 space-y-4"><div className="bg-white rounded-xl p-6 shadow-lg border-l-4 border-blue-600"><p className="text-2xl font-bold text-blue-600">+50,000</p><p className="text-gray-600">عميل سعيد</p></div><div className="bg-white rounded-xl p-6 shadow-lg border-l-4 border-orange-500"><p className="text-2xl font-bold text-orange-500">150+</p><p className="text-gray-600">وجهة سفر</p></div></div></div>
-        </div></div>
-      </section>
-      <section className="bg-gradient-to-r from-blue-600 to-blue-700 text-white py-16 px-4 -mt-8 relative z-20"><div className="max-w-6xl mx-auto"><h2 className="text-3xl font-bold mb-8 text-center">ابحث عن رحلتك المثالية</h2><div className="grid md:grid-cols-4 gap-4"><div className="bg-white bg-opacity-20 rounded-lg p-4"><label className="text-sm font-semibold block mb-2">من</label><input placeholder="مدينة المغادرة" className="w-full bg-white bg-opacity-20 border border-white border-opacity-30 rounded px-3 py-2 text-white placeholder-white placeholder-opacity-70" /></div><div className="bg-white bg-opacity-20 rounded-lg p-4"><label className="text-sm font-semibold block mb-2">إلى</label><input placeholder="مدينة الوصول" className="w-full bg-white bg-opacity-20 border border-white border-opacity-30 rounded px-3 py-2 text-white placeholder-white placeholder-opacity-70" /></div><div className="bg-white bg-opacity-20 rounded-lg p-4"><label className="text-sm font-semibold block mb-2">التاريخ</label><input type="date" className="w-full bg-white bg-opacity-20 border border-white border-opacity-30 rounded px-3 py-2 text-white" /></div><div className="flex items-end"><button className="w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold py-3 rounded-lg">🔍 بحث</button></div></div></div></section>
-      <section id="trips" className="py-20 px-4"><div className="max-w-6xl mx-auto"><div className="text-center mb-16"><h2 className="text-4xl font-bold mb-4">الوجهات الشهيرة</h2><p className="text-xl text-gray-600">اختر من بين أفضل الوجهات العالمية</p></div><div className="grid md:grid-cols-4 gap-6">{trips.map((trip,index)=>(<div key={trip.id} className="bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition transform hover:-translate-y-2"><div className="bg-gradient-to-br from-blue-100 to-orange-100 h-40 flex items-center justify-center text-6xl">{trip.image}</div><div className="p-6"><h3 className="text-2xl font-bold mb-2">{trip.destination}</h3><p className="text-gray-600 text-sm mb-4">{trip.description}</p><div className="flex items-center gap-2 mb-4"><span>⭐</span><span className="font-semibold">{trip.rating}</span><span className="text-gray-500 text-sm">({trip.reviews})</span></div><div className="flex items-center justify-between mb-4 pb-4 border-b"><span className="text-gray-600 text-sm">🕐 {trip.duration}</span></div><div className="flex items-center justify-between"><div><p className="text-gray-600 text-sm">من</p><p className="text-2xl font-bold text-blue-600">{trip.price} ريال</p></div><button className="bg-blue-600 text-white p-3 rounded-lg">←</button></div></div></div>))}</div><div className="text-center mt-12"><button className="bg-blue-600 text-white px-8 py-3 rounded-lg font-semibold">عرض جميع الوجهات ←</button></div></div></section>
-      <section id="services" className="py-20 px-4 bg-gray-50"><div className="max-w-6xl mx-auto"><div className="text-center mb-16"><h2 className="text-4xl font-bold mb-4">خدماتنا</h2><p className="text-xl text-gray-600">كل ما تحتاجه لرحلة مثالية</p></div><div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">{services.map((s,i)=>(<div key={i} className="bg-white rounded-xl p-8 shadow-md hover:shadow-lg text-center"><div className="text-5xl mb-4">{s.icon}</div><h3 className="text-xl font-bold mb-3">{s.title}</h3><p className="text-gray-600">{s.description}</p></div>))}</div></div></section>
-      <section className="py-20 px-4"><div className="max-w-6xl mx-auto"><div className="text-center mb-16"><h2 className="text-4xl font-bold mb-4">آراء عملائنا</h2><p className="text-xl text-gray-600">ماذا يقول عملاؤنا عنا</p></div><div className="grid md:grid-cols-3 gap-6">{testimonials.map((t,i)=>(<div key={i} className="bg-white rounded-xl p-8 shadow-lg"><div className="flex gap-1 mb-4">⭐⭐⭐⭐⭐</div><p className="text-gray-600 mb-4 italic">"{t.text}"</p><div className="border-t pt-4"><p className="font-bold">{t.name}</p><p className="text-gray-500 text-sm">📍 {t.location}</p></div></div>))}</div></div></section>
-      <section className="py-20 px-4 bg-gradient-to-r from-blue-600 to-orange-500 text-white"><div className="max-w-4xl mx-auto text-center"><h2 className="text-4xl font-bold mb-6">هل أنت مستعد لرحلتك القادمة؟</h2><p className="text-xl mb-8 opacity-90">انضم إلى آلاف المسافرين السعداء واكتشف العالم معنا</p><button className="bg-white text-blue-600 px-8 py-4 rounded-lg font-bold text-lg">احجز الآن واستمتع برحلة أحلامك</button></div></section>
-      <footer id="contact" className="bg-gray-900 text-white py-16 px-4"><div className="max-w-6xl mx-auto"><div className="grid md:grid-cols-4 gap-8 mb-8"><div><p className="font-bold">✈️ SkyAmalay .travel</p><p className="text-gray-400 mt-2">منصتك الموثوقة للسفر والاستكشاف</p></div><div><h4 className="font-bold mb-4">الروابط</h4><ul className="space-y-2 text-gray-400"><li>الرئيسية</li><li>الوجهات</li><li>الخدمات</li><li>المدونة</li></ul></div><div><h4 className="font-bold mb-4">الدعم</h4><ul className="space-y-2 text-gray-400"><li>اتصل بنا</li><li>الأسئلة الشائعة</li><li>شروط الخدمة</li><li>سياسة الخصوصية</li></ul></div><div><h4 className="font-bold mb-4">تابعنا</h4><div className="flex gap-2"><span className="bg-blue-600 p-3 rounded-lg">f</span><span className="bg-blue-400 p-3 rounded-lg">𝕏</span><span className="bg-pink-600 p-3 rounded-lg">📷</span></div></div></div><div className="border-t border-gray-800 pt-8 text-center text-gray-400"><p>© 2026 SkyAmalay Travel. جميع الحقوق محفوظة.</p></div></div></footer>
-    </div>
-  );
+<div class="top">🚚 التوصيل مجاني للطلبات فوق 200 درهم | 📍 كازابلانكا | 📞 0664181200</div>
+<header><div class="head">
+<div class="logo">حانوت<span>أملاي</span> 🛒</div>
+<div class="search"><input id="q" placeholder="قلب على سكر، أتاي، زيت، دقيق..." oninput="render()"><button onclick="render()">بحث 🔍</button></div>
+<button class="cartbtn" onclick="openCart()">🛒 السلة (<span id="count">0</span>)</button>
+</div></header>
+
+<div class="hero"><div class="hero-in"><div>
+<h1>عروض الحانوت 🔥 حتى -30%</h1>
+<p>سكر، أتاي، زيت، دقيق و كلشي ديال الدار بأفضل ثمن</p>
+<b>⏰ العرض سالي نهار الأحد</b>
+</div><div style="font-size:70px">🛍️</div></div></div>
+
+<div class="cats" id="cats"></div>
+<div class="wrap"><div class="grid" id="grid"></div></div>
+
+<div class="drawer" id="drawer">
+<button class="close" onclick="closeCart()">X</button>
+<h2>🛒 سلة التسوق</h2>
+<div class="items" id="items"></div>
+<div class="foot"><div class="total">المجموع: <span id="total">0</span> درهم</div>
+<input id="name" placeholder="سميتك" style="width:100%;padding:10px;margin-bottom:8px;border:1px solid #ddd;border-radius:8px">
+<input id="addr" placeholder="العنوان / الحي" style="width:100%;padding:10px;margin-bottom:8px;border:1px solid #ddd;border-radius:8px">
+<button class="wa" onclick="sendWA()">إرسال الطلب عبر واتساب ✅</button>
+</div></div>
+
+<footer>© 2026 حانوت أملاي - جميع الحقوق محفوظة | 📞 0664181200</footer>
+
+<script>
+const WA="212664181200";
+const products=[
+{id:1,name:"سكر سنيدة 2kg",cat:"سكر و حلويات",emoji:"🧂",old:24,price:21.50},
+{id:2,name:"سكر قطع 1kg",cat:"سكر و حلويات",emoji:"🧊",old:16,price:14.50},
+{id:3,name:"أتاي أخضر سلطان 200g",cat:"أتاي و قهوة",emoji:"🍵",old:34.50,price:29.95},
+{id:4,name:"أتاي شعرة 500g",cat:"أتاي و قهوة",emoji:"🌿",old:32,price:27.90},
+{id:5,name:"قهوة مزيان / جاوة 200g",cat:"أتاي و قهوة",emoji:"☕",old:42,price:36.50},
+{id:6,name:"زيت المائدة لوسيور 5L",cat:"زيوت",emoji:"🫒",old:92,price:87.95},
+{id:7,name:"زيت المائدة ميسور 5L",cat:"زيوت",emoji:"🫒",old:85,price:80.95},
+{id:8,name:"زيت الزيتون 1L",cat:"زيوت",emoji:"🫒",old:55,price:42.95},
+{id:9,name:"دقيق فينو 5kg + 1kg مجاني",cat:"دقيق و سميد",emoji:"🌾",old:49.50,price:46.95},
+{id:10,name:"دقيق أبيض 10kg",cat:"دقيق و سميد",emoji:"🌾",old:57.95,price:53.95},
+{id:11,name:"سميد رقيق 5kg",cat:"دقيق و سميد",emoji:"🌾",old:38,price:34.50},
+{id:12,name:"روز بسمتي 1kg",cat:"روز و معجنات",emoji:"🍚",old:72.20,price:44.95},
+{id:13,name:"مقرونية / سباكيتي 500g",cat:"روز و معجنات",emoji:"🍝",old:12,price:9.95},
+{id:14,name:"كسكس 1kg",cat:"روز و معجنات",emoji:"🍲",old:18,price:15.50},
+{id:15,name:"حليب جودة 1L",cat:"حليب و بيض",emoji:"🥛",old:12,price:9.95},
+{id:16,name:"بيض بلدي 30 بيضة",cat:"حليب و بيض",emoji:"🥚",old:55,price:48.00},
+{id:17,name:"نوتيلا 600g",cat:"سكر و حلويات",emoji:"🍫",old:76.95,price:59.95},
+{id:18,name:"طون ماريو 4 علب",cat:"معلبات",emoji:"🐟",old:44.95,price:32.50},
+{id:19,name:"طماطم معلبة 1kg",cat:"معلبات",emoji:"🍅",old:15,price:11.90},
+{id:20,name:"عدس / حمص 1kg",cat:"قطاني",emoji:"🫘",old:28,price:22.90},
+];
+let cat="الكل", cart=[];
+const cats=["الكل",...new Set(products.map(p=>p.cat))];
+function renderCats(){
+document.getElementById("cats").innerHTML=cats.map(c=>`<button class="${c===cat?'active':''}" onclick="setCat('${c}')">${c}</button>`).join("");
 }
-ReactDOM.createRoot(document.getElementById('root')).render(<SkyAmalay/>);
+function setCat(c){cat=c;renderCats();render();}
+function render(){
+let q=document.getElementById("q").value.toLowerCase();
+let list=products.filter(p=>(cat==="الكل"||p.cat===cat)&&(p.name.includes(q)||q===""));
+document.getElementById("grid").innerHTML=list.map(p=>{
+let off=Math.round((1-p.price/p.old)*100);
+return `<div class="card"><div class="badge">-${off}%</div><div class="img">${p.emoji}</div><h3>${p.name}</h3><p>${p.cat} • متوفر</p><div class="price"><b>${p.price} درهم</b><s>${p.old} درهم</s></div><button class="add" onclick="add(${p.id})">+ أضف للسلة</button></div>`
+}).join("") || "<p>ما لقيناش هاد المنتج</p>";
+}
+function add(id){let f=cart.find(x=>x.id===id); if(f) f.qty++; else cart.push({id,qty:1}); update();}
+function update(){
+document.getElementById("count").innerText=cart.reduce((a,b)=>a+b.qty,0);
+let tot=cart.reduce((a,b)=>{let p=products.find(x=>x.id===b.id); return a+p.price*b.qty},0);
+document.getElementById("total").innerText=tot.toFixed(2);
+document.getElementById("items").innerHTML=cart.map(b=>{let p=products.find(x=>x.id===b.id); return `<div class="item"><span>${p.emoji} ${p.name} x ${b.qty}</span><span>${(p.price*b.qty).toFixed(2)} د <button onclick="remove(${b.id})">حذف</button></span></div>`}).join("") || "السلة خاوية";
+}
+function remove(id){cart=cart.filter(x=>x.id!==id);update();}
+function openCart(){document.getElementById("drawer").classList.add("open");update();}
+function closeCart(){document.getElementById("drawer").classList.remove("open");}
+function sendWA(){
+if(!cart.length) return alert("السلة خاوية");
+let msg="🛒 طلب جديد من حانوت أملاي:%0A%0A";
+cart.forEach(b=>{let p=products.find(x=>x.id===b.id); msg+=`- ${p.name} x ${b.qty} = ${(p.price*b.qty).toFixed(2)} درهم%0A`;});
+msg+=`%0Aالمجموع: ${document.getElementById("total").innerText} درهم%0A`;
+msg+=`الاسم: ${document.getElementById("name").value}%0Aالعنوان: ${document.getElementById("addr").value}`;
+window.open(`https://wa.me/${WA}?text=${msg}`,"_blank");
+}
+renderCats();render();
 </script>
 </body>
 </html>
