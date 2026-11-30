@@ -1,334 +1,83 @@
-import React, { useState } from 'react';
-import { LineChart, Line, BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
-import { TrendingUp, Users, DollarSign, Plane, Calendar, ArrowUp, ArrowDown, Download, Filter, Settings } from 'lucide-react';
-
-export default function PerformanceDashboard() {
-  const [timeRange, setTimeRange] = useState('month');
-  const [selectedMetric, setSelectedMetric] = useState('all');
-
-  // Données des réservations
-  const bookingData = [
-    { month: 'Jan', reservations: 1200, revenue: 24000, customers: 320 },
-    { month: 'Fév', reservations: 1900, revenue: 38000, customers: 480 },
-    { month: 'Mar', reservations: 1600, revenue: 32000, customers: 410 },
-    { month: 'Avr', reservations: 2400, revenue: 48000, customers: 580 },
-    { month: 'Mai', reservations: 2200, revenue: 44000, customers: 650 },
-    { month: 'Jun', reservations: 2800, revenue: 56000, customers: 750 },
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SkyAmalay - اكتشف العالم معنا</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+@keyframes fade-in{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-20px)}}
+.animate-fade-in{animation:fade-in .8s ease-out forwards;opacity:0}
+.animate-float{animation:float 3s ease-in-out infinite}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState} = React;
+function SkyAmalay(){
+  const [isMenuOpen,setIsMenuOpen]=useState(false);
+  const [scrolled,setScrolled]=useState(false);
+  React.useEffect(()=>{
+    const h=()=>setScrolled(window.scrollY>50);
+    window.addEventListener('scroll',h); return ()=>window.removeEventListener('scroll',h);
+  },[]);
+  const trips=[
+    {id:1,destination:'دبي',image:'🏙️',price:'2,499',rating:4.8,reviews:1240,duration:'5 أيام',description:'استمتع بالحداثة والرفاهية'},
+    {id:2,destination:'باريس',image:'🗼️',price:'3,299',rating:4.9,reviews:2100,duration:'6 أيام',description:'مدينة الحب والفن'},
+    {id:3,destination:'طوكيو',image:'🗻',price:'4,199',rating:4.7,reviews:890,duration:'7 أيام',description:'جمال الثقافة الآسيوية'},
+    {id:4,destination:'مصر',image:'🔺',price:'1,899',rating:4.6,reviews:1560,duration:'4 أيام',description:'عجائب العالم القديم'}
   ];
-
-  // Destinations populaires
-  const destinationsData = [
-    { name: 'Dubaï', value: 2400, color: '#2563eb' },
-    { name: 'Paris', value: 1398, color: '#f97316' },
-    { name: 'Égypte', value: 980, color: '#06b6d4' },
-    { name: 'Japon', value: 800, color: '#ec4899' },
-    { name: 'Autres', value: 500, color: '#6366f1' },
+  const services=[
+    {icon:'✈️',title:'حجز الطيران',description:'أفضل أسعار للرحلات الجوية العالمية'},
+    {icon:'🏨',title:'الفنادق',description:'خيارات إقامة متنوعة من فاخرة إلى اقتصادية'},
+    {icon:'🎫',title:'التأشيرات',description:'خدمة استخراج التأشيرات بسهولة وسرعة'},
+    {icon:'🎒',title:'الرحلات المجهزة',description:'رحلات كاملة مع مرشدين محترفين'}
   ];
-
-  // Performance par jour
-  const dailyData = [
-    { day: 'Lun', conversions: 65 },
-    { day: 'Mar', conversions: 78 },
-    { day: 'Mer', conversions: 72 },
-    { day: 'Jeu', conversions: 85 },
-    { day: 'Ven', conversions: 92 },
-    { day: 'Sam', conversions: 88 },
-    { day: 'Dim', conversions: 76 },
+  const testimonials=[
+    {name:'أحمد محمد',location:'السعودية',text:'تجربة رائعة جداً! خدمة عملاء ممتازة وأسعار تنافسية',rating:5},
+    {name:'فاطمة علي',location:'الإمارات',text:'موقع سهل الاستخدام وكل شيء منظم بشكل احترافي',rating:5},
+    {name:'محمود حسن',location:'مصر',text:'أفضل موقع للحجوزات استخدمته. سأحجز معهم مرة أخرى',rating:4.5}
   ];
-
-  // Top destinations avec détails
-  const topDestinations = [
-    { rank: 1, name: 'Dubaï', bookings: 2400, revenue: '48,000€', growth: '+15%', satisfaction: 4.8 },
-    { rank: 2, name: 'Paris', bookings: 1398, revenue: '27,960€', growth: '+8%', satisfaction: 4.9 },
-    { rank: 3, name: 'Égypte', bookings: 980, revenue: '18,620€', growth: '+22%', satisfaction: 4.6 },
-    { rank: 4, name: 'Japon', bookings: 800, revenue: '16,000€', growth: '+5%', satisfaction: 4.7 },
-  ];
-
-  // Cartes KPI
-  const kpis = [
-    {
-      title: 'Réservations Totales',
-      value: '12,122',
-      change: '+12.5%',
-      isPositive: true,
-      icon: Plane,
-      color: 'from-blue-600 to-blue-400',
-      bgColor: 'bg-blue-50'
-    },
-    {
-      title: 'Revenus Mensuels',
-      value: '242,000€',
-      change: '+18.2%',
-      isPositive: true,
-      icon: DollarSign,
-      color: 'from-emerald-600 to-emerald-400',
-      bgColor: 'bg-emerald-50'
-    },
-    {
-      title: 'Clients Actifs',
-      value: '3,890',
-      change: '+9.1%',
-      isPositive: true,
-      icon: Users,
-      color: 'from-orange-600 to-orange-400',
-      bgColor: 'bg-orange-50'
-    },
-    {
-      title: 'Taux de Conversion',
-      value: '3.24%',
-      change: '-0.5%',
-      isPositive: false,
-      icon: TrendingUp,
-      color: 'from-purple-600 to-purple-400',
-      bgColor: 'bg-purple-50'
-    },
-  ];
-
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white p-4 md:p-8">
-      {/* Header */}
-      <div className="mb-8">
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-          <div>
-            <h1 className="text-4xl font-bold mb-2">Tableau de Bord Performance</h1>
-            <p className="text-gray-400">Bienvenue dans votre tableau de bord analytique - SkyAmalay.travel</p>
-          </div>
-          <div className="flex gap-3">
-            <button className="bg-slate-700 hover:bg-slate-600 px-4 py-2 rounded-lg flex items-center gap-2 transition">
-              <Download size={18} />
-              Rapport
-            </button>
-            <button className="bg-slate-700 hover:bg-slate-600 px-4 py-2 rounded-lg flex items-center gap-2 transition">
-              <Settings size={18} />
-              Config
-            </button>
-          </div>
-        </div>
-
-        {/* Filtres */}
-        <div className="flex gap-2 mt-6 flex-wrap">
-          {['Jour', 'Semaine', 'Mois', 'Année'].map((range) => (
-            <button
-              key={range}
-              onClick={() => setTimeRange(range.toLowerCase())}
-              className={`px-4 py-2 rounded-lg transition ${
-                timeRange === range.toLowerCase()
-                  ? 'bg-gradient-to-r from-blue-600 to-orange-500 text-white'
-                  : 'bg-slate-700 hover:bg-slate-600'
-              }`}
-            >
-              {range}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* KPI Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        {kpis.map((kpi, idx) => {
-          const Icon = kpi.icon;
-          return (
-            <div
-              key={idx}
-              className="bg-gradient-to-br from-slate-800 to-slate-700 rounded-2xl p-6 border border-slate-600 hover:border-slate-500 transition hover:shadow-lg hover:shadow-blue-500/10"
-              style={{ animationDelay: `${idx * 0.1}s` }}
-            >
-              <div className="flex justify-between items-start mb-4">
-                <div className={`p-3 rounded-lg bg-gradient-to-br ${kpi.color} text-white`}>
-                  <Icon size={24} />
-                </div>
-                <div className={`flex items-center gap-1 text-sm font-semibold ${kpi.isPositive ? 'text-emerald-400' : 'text-red-400'}`}>
-                  {kpi.isPositive ? <ArrowUp size={16} /> : <ArrowDown size={16} />}
-                  {kpi.change}
-                </div>
-              </div>
-              <h3 className="text-gray-400 text-sm font-medium mb-1">{kpi.title}</h3>
-              <p className="text-3xl font-bold">{kpi.value}</p>
+    <div className="min-h-screen bg-gradient-to-b from-slate-50 via-blue-50 to-white text-gray-800" dir="rtl">
+      <nav className={`fixed w-full top-0 z-50 transition-all duration-300 ${scrolled?'bg-white shadow-lg':'bg-transparent'}`}>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-20">
+            <div className="flex items-center gap-3 cursor-pointer"><div className="text-4xl">✈️</div><div className="flex flex-col"><span className="font-bold text-xl bg-gradient-to-r from-blue-600 to-orange-500 bg-clip-text text-transparent">SkyAmalay</span><span className="text-xs text-gray-600">.travel</span></div></div>
+            <div className="hidden md:flex items-center gap-8">
+              <a href="#home" className="text-gray-700 hover:text-blue-600 font-medium">الرئيسية</a>
+              <a href="#trips" className="text-gray-700 hover:text-blue-600 font-medium">الوجهات</a>
+              <a href="#services" className="text-gray-700 hover:text-blue-600 font-medium">الخدمات</a>
+              <a href="#contact" className="text-gray-700 hover:text-blue-600 font-medium">اتصل بنا</a>
+              <button className="bg-gradient-to-r from-blue-600 to-blue-700 text-white px-6 py-2 rounded-lg hover:shadow-lg">دخول</button>
             </div>
-          );
-        })}
-      </div>
-
-      {/* Charts Section */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-        {/* Revenue Trend */}
-        <div className="lg:col-span-2 bg-gradient-to-br from-slate-800 to-slate-700 rounded-2xl p-6 border border-slate-600">
-          <div className="flex justify-between items-center mb-6">
-            <h2 className="text-xl font-bold">Tendance des Revenus</h2>
-            <Filter size={18} className="text-gray-400 cursor-pointer hover:text-white transition" />
+            <button className="md:hidden text-2xl" onClick={()=>setIsMenuOpen(!isMenuOpen)}>{isMenuOpen?'✕':'☰'}</button>
           </div>
-          <ResponsiveContainer width="100%" height={300}>
-            <LineChart data={bookingData}>
-              <defs>
-                <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#2563eb" stopOpacity={0.8}/>
-                  <stop offset="95%" stopColor="#2563eb" stopOpacity={0}/>
-                </linearGradient>
-              </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="#475569" />
-              <XAxis dataKey="month" stroke="#94a3b8" />
-              <YAxis stroke="#94a3b8" />
-              <Tooltip 
-                contentStyle={{ backgroundColor: '#1e293b', border: '1px solid #475569', borderRadius: '8px' }}
-                cursor={{ stroke: '#64748b' }}
-              />
-              <Legend />
-              <Line type="monotone" dataKey="revenue" stroke="#f97316" strokeWidth={3} dot={{ fill: '#f97316', r: 5 }} activeDot={{ r: 7 }} />
-            </LineChart>
-          </ResponsiveContainer>
+          {isMenuOpen && (<div className="md:hidden bg-white rounded-lg shadow-lg p-4 mb-4"><a href="#home" className="block py-2 text-gray-700">الرئيسية</a><a href="#trips" className="block py-2 text-gray-700">الوجهات</a><a href="#services" className="block py-2 text-gray-700">الخدمات</a><a href="#contact" className="block py-2 text-gray-700">اتصل بنا</a><button className="w-full bg-blue-600 text-white px-6 py-2 rounded-lg mt-2">دخول</button></div>)}
         </div>
-
-        {/* Top Destinations Pie */}
-        <div className="bg-gradient-to-br from-slate-800 to-slate-700 rounded-2xl p-6 border border-slate-600">
-          <h2 className="text-xl font-bold mb-6">Destinations Populaires</h2>
-          <ResponsiveContainer width="100%" height={300}>
-            <PieChart>
-              <Pie
-                data={destinationsData}
-                cx="50%"
-                cy="50%"
-                innerRadius={60}
-                outerRadius={100}
-                paddingAngle={5}
-                dataKey="value"
-              >
-                {destinationsData.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={entry.color} />
-                ))}
-              </Pie>
-              <Tooltip contentStyle={{ backgroundColor: '#1e293b', border: '1px solid #475569' }} />
-            </PieChart>
-          </ResponsiveContainer>
-          <div className="mt-4 space-y-2">
-            {destinationsData.map((dest, idx) => (
-              <div key={idx} className="flex items-center justify-between text-sm">
-                <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 rounded-full" style={{ backgroundColor: dest.color }}></div>
-                  <span>{dest.name}</span>
-                </div>
-                <span className="text-gray-300">{dest.value}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Conversion Rate & Daily Performance */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-        {/* Daily Conversions */}
-        <div className="bg-gradient-to-br from-slate-800 to-slate-700 rounded-2xl p-6 border border-slate-600">
-          <h2 className="text-xl font-bold mb-6">Conversions Quotidiennes</h2>
-          <ResponsiveContainer width="100%" height={250}>
-            <BarChart data={dailyData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#475569" />
-              <XAxis dataKey="day" stroke="#94a3b8" />
-              <YAxis stroke="#94a3b8" />
-              <Tooltip contentStyle={{ backgroundColor: '#1e293b', border: '1px solid #475569' }} />
-              <Bar dataKey="conversions" fill="#06b6d4" radius={[8, 8, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-
-        {/* Booking Trend */}
-        <div className="bg-gradient-to-br from-slate-800 to-slate-700 rounded-2xl p-6 border border-slate-600">
-          <h2 className="text-xl font-bold mb-6">Réservations Mensuelles</h2>
-          <ResponsiveContainer width="100%" height={250}>
-            <BarChart data={bookingData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#475569" />
-              <XAxis dataKey="month" stroke="#94a3b8" />
-              <YAxis stroke="#94a3b8" />
-              <Tooltip contentStyle={{ backgroundColor: '#1e293b', border: '1px solid #475569' }} />
-              <Bar dataKey="reservations" fill="#ec4899" radius={[8, 8, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-      </div>
-
-      {/* Top Destinations Table */}
-      <div className="bg-gradient-to-br from-slate-800 to-slate-700 rounded-2xl p-6 border border-slate-600">
-        <div className="flex justify-between items-center mb-6">
-          <h2 className="text-xl font-bold">Top Destinations</h2>
-          <button className="text-blue-400 hover:text-blue-300 transition">Voir tout →</button>
-        </div>
-        
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead>
-              <tr className="border-b border-slate-600">
-                <th className="text-left py-4 px-4 font-semibold text-gray-300">Rang</th>
-                <th className="text-left py-4 px-4 font-semibold text-gray-300">Destination</th>
-                <th className="text-right py-4 px-4 font-semibold text-gray-300">Réservations</th>
-                <th className="text-right py-4 px-4 font-semibold text-gray-300">Revenus</th>
-                <th className="text-right py-4 px-4 font-semibold text-gray-300">Croissance</th>
-                <th className="text-right py-4 px-4 font-semibold text-gray-300">Satisfaction</th>
-              </tr>
-            </thead>
-            <tbody>
-              {topDestinations.map((dest, idx) => (
-                <tr key={idx} className="border-b border-slate-700 hover:bg-slate-700/50 transition">
-                  <td className="py-4 px-4">
-                    <span className="bg-gradient-to-r from-blue-600 to-orange-500 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold">
-                      {dest.rank}
-                    </span>
-                  </td>
-                  <td className="py-4 px-4 font-semibold">{dest.name}</td>
-                  <td className="py-4 px-4 text-right text-gray-300">{dest.bookings.toLocaleString()}</td>
-                  <td className="py-4 px-4 text-right font-semibold">{dest.revenue}</td>
-                  <td className="py-4 px-4 text-right">
-                    <span className="bg-emerald-900 text-emerald-300 px-3 py-1 rounded-full text-sm font-semibold">
-                      {dest.growth}
-                    </span>
-                  </td>
-                  <td className="py-4 px-4 text-right">
-                    <div className="flex items-center justify-end gap-1">
-                      <span className="font-semibold">{dest.satisfaction}</span>
-                      <span className="text-yellow-400">★</span>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* Footer Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
-        <div className="bg-gradient-to-br from-slate-800 to-slate-700 rounded-2xl p-6 border border-slate-600 text-center">
-          <p className="text-gray-400 text-sm mb-2">Taux de Satisfaction</p>
-          <p className="text-4xl font-bold bg-gradient-to-r from-yellow-400 to-yellow-600 bg-clip-text text-transparent">4.7/5</p>
-          <p className="text-gray-500 text-xs mt-2">Basé sur 12,500+ avis</p>
-        </div>
-
-        <div className="bg-gradient-to-br from-slate-800 to-slate-700 rounded-2xl p-6 border border-slate-600 text-center">
-          <p className="text-gray-400 text-sm mb-2">Temps de Réponse Moyen</p>
-          <p className="text-4xl font-bold bg-gradient-to-r from-emerald-400 to-emerald-600 bg-clip-text text-transparent">2.3s</p>
-          <p className="text-gray-500 text-xs mt-2">Performance optimale</p>
-        </div>
-
-        <div className="bg-gradient-to-br from-slate-800 to-slate-700 rounded-2xl p-6 border border-slate-600 text-center">
-          <p className="text-gray-400 text-sm mb-2">Taux de Disponibilité</p>
-          <p className="text-4xl font-bold bg-gradient-to-r from-blue-400 to-blue-600 bg-clip-text text-transparent">99.9%</p>
-          <p className="text-gray-500 text-xs mt-2">Uptime garantie</p>
-        </div>
-      </div>
-
-      <style jsx>{`
-        @keyframes slideIn {
-          from {
-            opacity: 0;
-            transform: translateY(20px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-
-        div {
-          animation: slideIn 0.6s ease-out forwards;
-        }
-      `}</style>
+      </nav>
+      <section id="home" className="pt-32 pb-20 px-4 relative overflow-hidden">
+        <div className="max-w-6xl mx-auto relative z-10"><div className="grid md:grid-cols-2 gap-12 items-center">
+          <div><h1 className="text-5xl md:text-6xl font-bold mb-6 bg-gradient-to-r from-blue-600 via-blue-700 to-orange-500 bg-clip-text text-transparent leading-tight">اكتشف العالم معنا</h1><p className="text-xl text-gray-600 mb-8 leading-relaxed">احجز رحلاتك الحلم مع أفضل أسعار وخدمة عملاء لا مثيل لها. استمتع برحلة آمنة وموثوقة إلى أي مكان في العالم.</p><div className="flex gap-4 flex-wrap"><button className="bg-gradient-to-r from-blue-600 to-blue-700 text-white px-8 py-4 rounded-lg font-semibold hover:shadow-lg">ابدأ الآن</button><button className="border-2 border-blue-600 text-blue-600 px-8 py-4 rounded-lg font-semibold">اعرف أكثر</button></div></div>
+          <div className="relative animate-float"><div className="text-9xl text-center">✈️</div><div className="mt-8 space-y-4"><div className="bg-white rounded-xl p-6 shadow-lg border-l-4 border-blue-600"><p className="text-2xl font-bold text-blue-600">+50,000</p><p className="text-gray-600">عميل سعيد</p></div><div className="bg-white rounded-xl p-6 shadow-lg border-l-4 border-orange-500"><p className="text-2xl font-bold text-orange-500">150+</p><p className="text-gray-600">وجهة سفر</p></div></div></div>
+        </div></div>
+      </section>
+      <section className="bg-gradient-to-r from-blue-600 to-blue-700 text-white py-16 px-4 -mt-8 relative z-20"><div className="max-w-6xl mx-auto"><h2 className="text-3xl font-bold mb-8 text-center">ابحث عن رحلتك المثالية</h2><div className="grid md:grid-cols-4 gap-4"><div className="bg-white bg-opacity-20 rounded-lg p-4"><label className="text-sm font-semibold block mb-2">من</label><input placeholder="مدينة المغادرة" className="w-full bg-white bg-opacity-20 border border-white border-opacity-30 rounded px-3 py-2 text-white placeholder-white placeholder-opacity-70" /></div><div className="bg-white bg-opacity-20 rounded-lg p-4"><label className="text-sm font-semibold block mb-2">إلى</label><input placeholder="مدينة الوصول" className="w-full bg-white bg-opacity-20 border border-white border-opacity-30 rounded px-3 py-2 text-white placeholder-white placeholder-opacity-70" /></div><div className="bg-white bg-opacity-20 rounded-lg p-4"><label className="text-sm font-semibold block mb-2">التاريخ</label><input type="date" className="w-full bg-white bg-opacity-20 border border-white border-opacity-30 rounded px-3 py-2 text-white" /></div><div className="flex items-end"><button className="w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold py-3 rounded-lg">🔍 بحث</button></div></div></div></section>
+      <section id="trips" className="py-20 px-4"><div className="max-w-6xl mx-auto"><div className="text-center mb-16"><h2 className="text-4xl font-bold mb-4">الوجهات الشهيرة</h2><p className="text-xl text-gray-600">اختر من بين أفضل الوجهات العالمية</p></div><div className="grid md:grid-cols-4 gap-6">{trips.map((trip,index)=>(<div key={trip.id} className="bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition transform hover:-translate-y-2"><div className="bg-gradient-to-br from-blue-100 to-orange-100 h-40 flex items-center justify-center text-6xl">{trip.image}</div><div className="p-6"><h3 className="text-2xl font-bold mb-2">{trip.destination}</h3><p className="text-gray-600 text-sm mb-4">{trip.description}</p><div className="flex items-center gap-2 mb-4"><span>⭐</span><span className="font-semibold">{trip.rating}</span><span className="text-gray-500 text-sm">({trip.reviews})</span></div><div className="flex items-center justify-between mb-4 pb-4 border-b"><span className="text-gray-600 text-sm">🕐 {trip.duration}</span></div><div className="flex items-center justify-between"><div><p className="text-gray-600 text-sm">من</p><p className="text-2xl font-bold text-blue-600">{trip.price} ريال</p></div><button className="bg-blue-600 text-white p-3 rounded-lg">←</button></div></div></div>))}</div><div className="text-center mt-12"><button className="bg-blue-600 text-white px-8 py-3 rounded-lg font-semibold">عرض جميع الوجهات ←</button></div></div></section>
+      <section id="services" className="py-20 px-4 bg-gray-50"><div className="max-w-6xl mx-auto"><div className="text-center mb-16"><h2 className="text-4xl font-bold mb-4">خدماتنا</h2><p className="text-xl text-gray-600">كل ما تحتاجه لرحلة مثالية</p></div><div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">{services.map((s,i)=>(<div key={i} className="bg-white rounded-xl p-8 shadow-md hover:shadow-lg text-center"><div className="text-5xl mb-4">{s.icon}</div><h3 className="text-xl font-bold mb-3">{s.title}</h3><p className="text-gray-600">{s.description}</p></div>))}</div></div></section>
+      <section className="py-20 px-4"><div className="max-w-6xl mx-auto"><div className="text-center mb-16"><h2 className="text-4xl font-bold mb-4">آراء عملائنا</h2><p className="text-xl text-gray-600">ماذا يقول عملاؤنا عنا</p></div><div className="grid md:grid-cols-3 gap-6">{testimonials.map((t,i)=>(<div key={i} className="bg-white rounded-xl p-8 shadow-lg"><div className="flex gap-1 mb-4">⭐⭐⭐⭐⭐</div><p className="text-gray-600 mb-4 italic">"{t.text}"</p><div className="border-t pt-4"><p className="font-bold">{t.name}</p><p className="text-gray-500 text-sm">📍 {t.location}</p></div></div>))}</div></div></section>
+      <section className="py-20 px-4 bg-gradient-to-r from-blue-600 to-orange-500 text-white"><div className="max-w-4xl mx-auto text-center"><h2 className="text-4xl font-bold mb-6">هل أنت مستعد لرحلتك القادمة؟</h2><p className="text-xl mb-8 opacity-90">انضم إلى آلاف المسافرين السعداء واكتشف العالم معنا</p><button className="bg-white text-blue-600 px-8 py-4 rounded-lg font-bold text-lg">احجز الآن واستمتع برحلة أحلامك</button></div></section>
+      <footer id="contact" className="bg-gray-900 text-white py-16 px-4"><div className="max-w-6xl mx-auto"><div className="grid md:grid-cols-4 gap-8 mb-8"><div><p className="font-bold">✈️ SkyAmalay .travel</p><p className="text-gray-400 mt-2">منصتك الموثوقة للسفر والاستكشاف</p></div><div><h4 className="font-bold mb-4">الروابط</h4><ul className="space-y-2 text-gray-400"><li>الرئيسية</li><li>الوجهات</li><li>الخدمات</li><li>المدونة</li></ul></div><div><h4 className="font-bold mb-4">الدعم</h4><ul className="space-y-2 text-gray-400"><li>اتصل بنا</li><li>الأسئلة الشائعة</li><li>شروط الخدمة</li><li>سياسة الخصوصية</li></ul></div><div><h4 className="font-bold mb-4">تابعنا</h4><div className="flex gap-2"><span className="bg-blue-600 p-3 rounded-lg">f</span><span className="bg-blue-400 p-3 rounded-lg">𝕏</span><span className="bg-pink-600 p-3 rounded-lg">📷</span></div></div></div><div className="border-t border-gray-800 pt-8 text-center text-gray-400"><p>© 2026 SkyAmalay Travel. جميع الحقوق محفوظة.</p></div></div></footer>
     </div>
   );
 }
+ReactDOM.createRoot(document.getElementById('root')).render(<SkyAmalay/>);
+</script>
+</body>
+</html>
