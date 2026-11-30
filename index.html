@@ -1,0 +1,334 @@
+import React, { useState } from 'react';
+import { LineChart, Line, BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+import { TrendingUp, Users, DollarSign, Plane, Calendar, ArrowUp, ArrowDown, Download, Filter, Settings } from 'lucide-react';
+
+export default function PerformanceDashboard() {
+  const [timeRange, setTimeRange] = useState('month');
+  const [selectedMetric, setSelectedMetric] = useState('all');
+
+  // Données des réservations
+  const bookingData = [
+    { month: 'Jan', reservations: 1200, revenue: 24000, customers: 320 },
+    { month: 'Fév', reservations: 1900, revenue: 38000, customers: 480 },
+    { month: 'Mar', reservations: 1600, revenue: 32000, customers: 410 },
+    { month: 'Avr', reservations: 2400, revenue: 48000, customers: 580 },
+    { month: 'Mai', reservations: 2200, revenue: 44000, customers: 650 },
+    { month: 'Jun', reservations: 2800, revenue: 56000, customers: 750 },
+  ];
+
+  // Destinations populaires
+  const destinationsData = [
+    { name: 'Dubaï', value: 2400, color: '#2563eb' },
+    { name: 'Paris', value: 1398, color: '#f97316' },
+    { name: 'Égypte', value: 980, color: '#06b6d4' },
+    { name: 'Japon', value: 800, color: '#ec4899' },
+    { name: 'Autres', value: 500, color: '#6366f1' },
+  ];
+
+  // Performance par jour
+  const dailyData = [
+    { day: 'Lun', conversions: 65 },
+    { day: 'Mar', conversions: 78 },
+    { day: 'Mer', conversions: 72 },
+    { day: 'Jeu', conversions: 85 },
+    { day: 'Ven', conversions: 92 },
+    { day: 'Sam', conversions: 88 },
+    { day: 'Dim', conversions: 76 },
+  ];
+
+  // Top destinations avec détails
+  const topDestinations = [
+    { rank: 1, name: 'Dubaï', bookings: 2400, revenue: '48,000€', growth: '+15%', satisfaction: 4.8 },
+    { rank: 2, name: 'Paris', bookings: 1398, revenue: '27,960€', growth: '+8%', satisfaction: 4.9 },
+    { rank: 3, name: 'Égypte', bookings: 980, revenue: '18,620€', growth: '+22%', satisfaction: 4.6 },
+    { rank: 4, name: 'Japon', bookings: 800, revenue: '16,000€', growth: '+5%', satisfaction: 4.7 },
+  ];
+
+  // Cartes KPI
+  const kpis = [
+    {
+      title: 'Réservations Totales',
+      value: '12,122',
+      change: '+12.5%',
+      isPositive: true,
+      icon: Plane,
+      color: 'from-blue-600 to-blue-400',
+      bgColor: 'bg-blue-50'
+    },
+    {
+      title: 'Revenus Mensuels',
+      value: '242,000€',
+      change: '+18.2%',
+      isPositive: true,
+      icon: DollarSign,
+      color: 'from-emerald-600 to-emerald-400',
+      bgColor: 'bg-emerald-50'
+    },
+    {
+      title: 'Clients Actifs',
+      value: '3,890',
+      change: '+9.1%',
+      isPositive: true,
+      icon: Users,
+      color: 'from-orange-600 to-orange-400',
+      bgColor: 'bg-orange-50'
+    },
+    {
+      title: 'Taux de Conversion',
+      value: '3.24%',
+      change: '-0.5%',
+      isPositive: false,
+      icon: TrendingUp,
+      color: 'from-purple-600 to-purple-400',
+      bgColor: 'bg-purple-50'
+    },
+  ];
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white p-4 md:p-8">
+      {/* Header */}
+      <div className="mb-8">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+          <div>
+            <h1 className="text-4xl font-bold mb-2">Tableau de Bord Performance</h1>
+            <p className="text-gray-400">Bienvenue dans votre tableau de bord analytique - SkyAmalay.travel</p>
+          </div>
+          <div className="flex gap-3">
+            <button className="bg-slate-700 hover:bg-slate-600 px-4 py-2 rounded-lg flex items-center gap-2 transition">
+              <Download size={18} />
+              Rapport
+            </button>
+            <button className="bg-slate-700 hover:bg-slate-600 px-4 py-2 rounded-lg flex items-center gap-2 transition">
+              <Settings size={18} />
+              Config
+            </button>
+          </div>
+        </div>
+
+        {/* Filtres */}
+        <div className="flex gap-2 mt-6 flex-wrap">
+          {['Jour', 'Semaine', 'Mois', 'Année'].map((range) => (
+            <button
+              key={range}
+              onClick={() => setTimeRange(range.toLowerCase())}
+              className={`px-4 py-2 rounded-lg transition ${
+                timeRange === range.toLowerCase()
+                  ? 'bg-gradient-to-r from-blue-600 to-orange-500 text-white'
+                  : 'bg-slate-700 hover:bg-slate-600'
+              }`}
+            >
+              {range}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* KPI Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        {kpis.map((kpi, idx) => {
+          const Icon = kpi.icon;
+          return (
+            <div
+              key={idx}
+              className="bg-gradient-to-br from-slate-800 to-slate-700 rounded-2xl p-6 border border-slate-600 hover:border-slate-500 transition hover:shadow-lg hover:shadow-blue-500/10"
+              style={{ animationDelay: `${idx * 0.1}s` }}
+            >
+              <div className="flex justify-between items-start mb-4">
+                <div className={`p-3 rounded-lg bg-gradient-to-br ${kpi.color} text-white`}>
+                  <Icon size={24} />
+                </div>
+                <div className={`flex items-center gap-1 text-sm font-semibold ${kpi.isPositive ? 'text-emerald-400' : 'text-red-400'}`}>
+                  {kpi.isPositive ? <ArrowUp size={16} /> : <ArrowDown size={16} />}
+                  {kpi.change}
+                </div>
+              </div>
+              <h3 className="text-gray-400 text-sm font-medium mb-1">{kpi.title}</h3>
+              <p className="text-3xl font-bold">{kpi.value}</p>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Charts Section */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+        {/* Revenue Trend */}
+        <div className="lg:col-span-2 bg-gradient-to-br from-slate-800 to-slate-700 rounded-2xl p-6 border border-slate-600">
+          <div className="flex justify-between items-center mb-6">
+            <h2 className="text-xl font-bold">Tendance des Revenus</h2>
+            <Filter size={18} className="text-gray-400 cursor-pointer hover:text-white transition" />
+          </div>
+          <ResponsiveContainer width="100%" height={300}>
+            <LineChart data={bookingData}>
+              <defs>
+                <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#2563eb" stopOpacity={0.8}/>
+                  <stop offset="95%" stopColor="#2563eb" stopOpacity={0}/>
+                </linearGradient>
+              </defs>
+              <CartesianGrid strokeDasharray="3 3" stroke="#475569" />
+              <XAxis dataKey="month" stroke="#94a3b8" />
+              <YAxis stroke="#94a3b8" />
+              <Tooltip 
+                contentStyle={{ backgroundColor: '#1e293b', border: '1px solid #475569', borderRadius: '8px' }}
+                cursor={{ stroke: '#64748b' }}
+              />
+              <Legend />
+              <Line type="monotone" dataKey="revenue" stroke="#f97316" strokeWidth={3} dot={{ fill: '#f97316', r: 5 }} activeDot={{ r: 7 }} />
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
+
+        {/* Top Destinations Pie */}
+        <div className="bg-gradient-to-br from-slate-800 to-slate-700 rounded-2xl p-6 border border-slate-600">
+          <h2 className="text-xl font-bold mb-6">Destinations Populaires</h2>
+          <ResponsiveContainer width="100%" height={300}>
+            <PieChart>
+              <Pie
+                data={destinationsData}
+                cx="50%"
+                cy="50%"
+                innerRadius={60}
+                outerRadius={100}
+                paddingAngle={5}
+                dataKey="value"
+              >
+                {destinationsData.map((entry, index) => (
+                  <Cell key={`cell-${index}`} fill={entry.color} />
+                ))}
+              </Pie>
+              <Tooltip contentStyle={{ backgroundColor: '#1e293b', border: '1px solid #475569' }} />
+            </PieChart>
+          </ResponsiveContainer>
+          <div className="mt-4 space-y-2">
+            {destinationsData.map((dest, idx) => (
+              <div key={idx} className="flex items-center justify-between text-sm">
+                <div className="flex items-center gap-2">
+                  <div className="w-3 h-3 rounded-full" style={{ backgroundColor: dest.color }}></div>
+                  <span>{dest.name}</span>
+                </div>
+                <span className="text-gray-300">{dest.value}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Conversion Rate & Daily Performance */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        {/* Daily Conversions */}
+        <div className="bg-gradient-to-br from-slate-800 to-slate-700 rounded-2xl p-6 border border-slate-600">
+          <h2 className="text-xl font-bold mb-6">Conversions Quotidiennes</h2>
+          <ResponsiveContainer width="100%" height={250}>
+            <BarChart data={dailyData}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#475569" />
+              <XAxis dataKey="day" stroke="#94a3b8" />
+              <YAxis stroke="#94a3b8" />
+              <Tooltip contentStyle={{ backgroundColor: '#1e293b', border: '1px solid #475569' }} />
+              <Bar dataKey="conversions" fill="#06b6d4" radius={[8, 8, 0, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+
+        {/* Booking Trend */}
+        <div className="bg-gradient-to-br from-slate-800 to-slate-700 rounded-2xl p-6 border border-slate-600">
+          <h2 className="text-xl font-bold mb-6">Réservations Mensuelles</h2>
+          <ResponsiveContainer width="100%" height={250}>
+            <BarChart data={bookingData}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#475569" />
+              <XAxis dataKey="month" stroke="#94a3b8" />
+              <YAxis stroke="#94a3b8" />
+              <Tooltip contentStyle={{ backgroundColor: '#1e293b', border: '1px solid #475569' }} />
+              <Bar dataKey="reservations" fill="#ec4899" radius={[8, 8, 0, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+
+      {/* Top Destinations Table */}
+      <div className="bg-gradient-to-br from-slate-800 to-slate-700 rounded-2xl p-6 border border-slate-600">
+        <div className="flex justify-between items-center mb-6">
+          <h2 className="text-xl font-bold">Top Destinations</h2>
+          <button className="text-blue-400 hover:text-blue-300 transition">Voir tout →</button>
+        </div>
+        
+        <div className="overflow-x-auto">
+          <table className="w-full">
+            <thead>
+              <tr className="border-b border-slate-600">
+                <th className="text-left py-4 px-4 font-semibold text-gray-300">Rang</th>
+                <th className="text-left py-4 px-4 font-semibold text-gray-300">Destination</th>
+                <th className="text-right py-4 px-4 font-semibold text-gray-300">Réservations</th>
+                <th className="text-right py-4 px-4 font-semibold text-gray-300">Revenus</th>
+                <th className="text-right py-4 px-4 font-semibold text-gray-300">Croissance</th>
+                <th className="text-right py-4 px-4 font-semibold text-gray-300">Satisfaction</th>
+              </tr>
+            </thead>
+            <tbody>
+              {topDestinations.map((dest, idx) => (
+                <tr key={idx} className="border-b border-slate-700 hover:bg-slate-700/50 transition">
+                  <td className="py-4 px-4">
+                    <span className="bg-gradient-to-r from-blue-600 to-orange-500 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold">
+                      {dest.rank}
+                    </span>
+                  </td>
+                  <td className="py-4 px-4 font-semibold">{dest.name}</td>
+                  <td className="py-4 px-4 text-right text-gray-300">{dest.bookings.toLocaleString()}</td>
+                  <td className="py-4 px-4 text-right font-semibold">{dest.revenue}</td>
+                  <td className="py-4 px-4 text-right">
+                    <span className="bg-emerald-900 text-emerald-300 px-3 py-1 rounded-full text-sm font-semibold">
+                      {dest.growth}
+                    </span>
+                  </td>
+                  <td className="py-4 px-4 text-right">
+                    <div className="flex items-center justify-end gap-1">
+                      <span className="font-semibold">{dest.satisfaction}</span>
+                      <span className="text-yellow-400">★</span>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Footer Stats */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
+        <div className="bg-gradient-to-br from-slate-800 to-slate-700 rounded-2xl p-6 border border-slate-600 text-center">
+          <p className="text-gray-400 text-sm mb-2">Taux de Satisfaction</p>
+          <p className="text-4xl font-bold bg-gradient-to-r from-yellow-400 to-yellow-600 bg-clip-text text-transparent">4.7/5</p>
+          <p className="text-gray-500 text-xs mt-2">Basé sur 12,500+ avis</p>
+        </div>
+
+        <div className="bg-gradient-to-br from-slate-800 to-slate-700 rounded-2xl p-6 border border-slate-600 text-center">
+          <p className="text-gray-400 text-sm mb-2">Temps de Réponse Moyen</p>
+          <p className="text-4xl font-bold bg-gradient-to-r from-emerald-400 to-emerald-600 bg-clip-text text-transparent">2.3s</p>
+          <p className="text-gray-500 text-xs mt-2">Performance optimale</p>
+        </div>
+
+        <div className="bg-gradient-to-br from-slate-800 to-slate-700 rounded-2xl p-6 border border-slate-600 text-center">
+          <p className="text-gray-400 text-sm mb-2">Taux de Disponibilité</p>
+          <p className="text-4xl font-bold bg-gradient-to-r from-blue-400 to-blue-600 bg-clip-text text-transparent">99.9%</p>
+          <p className="text-gray-500 text-xs mt-2">Uptime garantie</p>
+        </div>
+      </div>
+
+      <style jsx>{`
+        @keyframes slideIn {
+          from {
+            opacity: 0;
+            transform: translateY(20px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+
+        div {
+          animation: slideIn 0.6s ease-out forwards;
+        }
+      `}</style>
+    </div>
+  );
+}
